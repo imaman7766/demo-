@@ -1,0 +1,270 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --color-night: #110814;
+  --color-night-mid: #1f0e23;
+  --color-rose-glow: #e84c7c;
+  --color-rose-soft: #ff9eb8;
+  --color-blush: #ffeef2;
+  --color-gold-warm: #f6c97a;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #110814;
+    color: #fff6f8;
+    font-family: var(--font-sans);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: rgba(232, 76, 124, 0.35);
+    color: #fff6f8;
+  }
+}
+
+/* Starry background twinkle */
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.2);
+  }
+}
+
+/* Drifting floating hearts */
+@keyframes float-heart-up {
+  0% {
+    transform: translate3d(0, 108vh, 0) scale(var(--h-scale, 1)) rotate(var(--h-rot, 0deg));
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--h-opacity, 0.45);
+  }
+  88% {
+    opacity: var(--h-opacity, 0.35);
+  }
+  100% {
+    transform: translate3d(var(--h-drift, 32px), -14vh, 0) scale(var(--h-scale, 1)) rotate(calc(var(--h-rot, 0deg) + 24deg));
+    opacity: 0;
+  }
+}
+
+/* Fairy light bulb warm pulse */
+@keyframes bulb-glow {
+  0%, 100% {
+    opacity: 0.92;
+    filter: brightness(1);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.18);
+  }
+}
+
+/* Stage entrance */
+@keyframes stage-in {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Candle flame & smoke */
+@keyframes flame-flicker {
+  0%, 100% {
+    transform: translateX(-50%) scaleY(1) scaleX(1) rotate(-1deg);
+  }
+  25% {
+    transform: translateX(-50%) scaleY(1.12) scaleX(0.9) rotate(2deg);
+  }
+  50% {
+    transform: translateX(-50%) scaleY(0.9) scaleX(1.08) rotate(-2deg);
+  }
+  75% {
+    transform: translateX(-50%) scaleY(1.06) scaleX(0.94) rotate(1deg);
+  }
+}
+
+@keyframes smoke-rise {
+  0% {
+    transform: translate(-50%, 0) scale(0.7);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate(-40%, -44px) scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* Balloon sway & pop */
+@keyframes balloon-sway {
+  0%, 100% {
+    transform: translateY(0) rotate(-2.4deg);
+  }
+  50% {
+    transform: translateY(-13px) rotate(2.4deg);
+  }
+}
+
+@keyframes pop-burst {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  45% {
+    transform: scale(1.32);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(0.15);
+    opacity: 0;
+  }
+}
+
+@keyframes soft-heartbeat {
+  0%, 100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.08);
+  }
+  28% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes envelope-unfold {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-twinkle {
+  animation: twinkle var(--tw-dur, 3.6s) ease-in-out infinite;
+  animation-delay: var(--tw-delay, 0s);
+}
+
+.animate-float-heart {
+  animation: float-heart-up var(--h-dur, 12s) linear infinite;
+  animation-delay: var(--h-delay, 0s);
+}
+
+.animate-bulb {
+  animation: bulb-glow var(--b-dur, 2.8s) ease-in-out infinite;
+  animation-delay: var(--b-delay, 0s);
+}
+
+.animate-stage-in {
+  animation: stage-in 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-flame {
+  animation: flame-flicker 1.3s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.animate-smoke {
+  animation: smoke-rise 1.35s ease-out forwards;
+}
+
+.animate-balloon {
+  animation: balloon-sway var(--sway-dur, 4.4s) ease-in-out infinite;
+  animation-delay: var(--sway-delay, 0s);
+}
+
+.animate-pop {
+  animation: pop-burst 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-heartbeat {
+  animation: soft-heartbeat 2.4s ease-in-out infinite;
+}
+
+@keyframes gentle-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+@keyframes caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.animate-letter-open {
+  animation: envelope-unfold 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-shake {
+  animation: gentle-shake 0.38s ease-in-out;
+}
+
+.animate-caret {
+  animation: caret-blink 0.85s steps(2, end) infinite;
+}
+
+/* Soft glowing scrollbar strictly inside the open love letter & drawer */
+.soft-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.soft-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.soft-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 158, 184, 0.3);
+  border-radius: 999px;
+}
+
+/* Warm parchment letter inside dark starry room */
+.letter-sheet {
+  background: linear-gradient(180deg, #fff9f7 0%, #fceef0 100%);
+  color: #2b121b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-twinkle,
+  .animate-float-heart,
+  .animate-bulb,
+  .animate-stage-in,
+  .animate-flame,
+  .animate-smoke,
+  .animate-balloon,
+  .animate-pop,
+  .animate-heartbeat,
+  .animate-letter-open {
+    animation: none !important;
+  }
+}

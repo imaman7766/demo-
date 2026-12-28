@@ -1,0 +1,6 @@
+{
+  "name": "Ishq — Birthday Surprise",
+  "description": "An interactive birthday surprise gift website with a passcode gate, cake and candle ritual, balloon notes, photo memories, and a wax-seal letter.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
