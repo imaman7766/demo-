@@ -13,7 +13,7 @@ import { LightsStage } from './components/stages/LightsStage';
 import { PhotoStackStage } from './components/stages/PhotoStackStage';
 import { SecretCodeStage } from './components/stages/SecretCodeStage';
 import { getDisplayDefault } from './data/stagePalette';
-import { playChime, startMusic, stopMusic } from './lib/audio';
+import { playChime, setMusicMode, startMusic, stopMusic } from './lib/audio';
 import { fireConfetti } from './lib/confetti';
 import {
   isSharedLinkActive,
@@ -50,6 +50,10 @@ export default function App() {
   }, [config]);
 
   useEffect(() => {
+    setMusicMode(activeTemplate);
+  }, [activeTemplate]);
+
+  useEffect(() => {
     return () => {
       stopMusic();
     };
@@ -63,16 +67,16 @@ export default function App() {
   );
 
   const ensureMusicPlaying = useCallback(() => {
-    startMusic();
+    startMusic(activeTemplate);
     setMusicPlaying(true);
-  }, []);
+  }, [activeTemplate]);
 
   const toggleMusic = () => {
     if (musicPlaying) {
       stopMusic();
       setMusicPlaying(false);
     } else {
-      startMusic();
+      startMusic(activeTemplate);
       setMusicPlaying(true);
     }
   };
@@ -81,13 +85,13 @@ export default function App() {
     setIsUnlocked(true);
     setStep(0);
     celebrate(0.5, 0.4, 58);
-    startMusic();
+    startMusic('birthday');
     setMusicPlaying(true);
   };
 
   const handleStart = () => {
     if (!musicPlaying) {
-      startMusic();
+      startMusic('birthday');
       setMusicPlaying(true);
     }
     playChime();
