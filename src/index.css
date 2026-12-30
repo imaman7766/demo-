@@ -236,6 +236,34 @@
   animation: caret-blink 0.85s steps(2, end) infinite;
 }
 
+/* 3D Flip Card utility for Love Proposal reasons */
+.flip-scene {
+  perspective: 1000px;
+}
+
+.flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.flip-scene.flipped .flip-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-back {
+  transform: rotateY(180deg);
+}
+
 /* Soft glowing scrollbar strictly inside the open love letter & drawer */
 .soft-scroll::-webkit-scrollbar {
   width: 5px;
@@ -254,9 +282,225 @@
   color: #2b121b;
 }
 
+/* Proposal template: Midnight Sapphire Twilight & Floating Golden Sky Lanterns */
+.theme-proposal {
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #fdf6e9;
+  background-color: transparent;
+}
+
+.theme-proposal h1,
+.theme-proposal h2,
+.theme-proposal h3,
+.theme-proposal .font-editorial {
+  font-family: "Playfair Display", Georgia, serif;
+  text-wrap: balance;
+}
+
+.theme-proposal ::selection {
+  background-color: rgba(245, 197, 107, 0.35);
+  color: #fdf6e9;
+}
+
+.proposal-letter-sheet {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 249, 235, 0.96) 0%, transparent 48%),
+    linear-gradient(180deg, #fffdf8 0%, #f5ebd4 100%);
+  color: #141c33;
+}
+
+@keyframes lantern-float-up {
+  0% {
+    transform: translate3d(0, 110vh, 0) scale(var(--l-scale, 1)) rotate(var(--l-rot, -3deg));
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--l-opacity, 0.85);
+  }
+  50% {
+    transform: translate3d(var(--l-drift, 28px), 42vh, 0) scale(var(--l-scale, 1)) rotate(calc(var(--l-rot, -3deg) * -1));
+  }
+  88% {
+    opacity: var(--l-opacity, 0.72);
+  }
+  100% {
+    transform: translate3d(calc(var(--l-drift, 28px) * 1.3), -18vh, 0) scale(calc(var(--l-scale, 1) * 0.78)) rotate(var(--l-rot, -3deg));
+    opacity: 0;
+  }
+}
+
+@keyframes lantern-inner-flicker {
+  0%, 100% {
+    opacity: 0.88;
+    filter: brightness(1);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.18);
+  }
+}
+
+@keyframes firefly-drift {
+  0%, 100% {
+    opacity: 0.15;
+    transform: translate3d(0, 0, 0) scale(0.8);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate3d(var(--f-dx, 10px), var(--f-dy, -14px), 0) scale(1.25);
+  }
+}
+
+@keyframes golden-halo-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+.animate-lantern-float {
+  animation: lantern-float-up var(--l-dur, 22s) linear infinite;
+  animation-delay: var(--l-delay, 0s);
+}
+
+.animate-lantern-flicker {
+  animation: lantern-inner-flicker var(--f-dur, 3.2s) ease-in-out infinite;
+}
+
+.animate-firefly {
+  animation: firefly-drift var(--f-dur, 4.5s) ease-in-out infinite;
+  animation-delay: var(--f-delay, 0s);
+}
+
+.animate-halo-pulse {
+  animation: golden-halo-pulse 4s ease-in-out infinite;
+}
+
+@keyframes shooting-star {
+  0%, 76% {
+    transform: translate3d(0, 0, 0) rotate(32deg) scaleX(0);
+    opacity: 0;
+  }
+  79% {
+    opacity: 1;
+    transform: translate3d(40px, 25px, 0) rotate(32deg) scaleX(1);
+  }
+  92% {
+    opacity: 0.9;
+    transform: translate3d(280px, 175px, 0) rotate(32deg) scaleX(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(380px, 238px, 0) rotate(32deg) scaleX(0.4);
+  }
+}
+
+@keyframes aurora-sway {
+  0%, 100% {
+    transform: translate3d(-4%, 0, 0) scaleY(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(4%, -2%, 0) scaleY(1.12);
+    opacity: 0.85;
+  }
+}
+
+@keyframes water-ripple {
+  0%, 100% {
+    transform: scaleX(0.92);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scaleX(1.08);
+    opacity: 0.88;
+  }
+}
+
+@keyframes touch-sparkle-pop {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--sp-dx, 0px)), calc(-50% + var(--sp-dy, -22px))) scale(1.2);
+    opacity: 0;
+  }
+}
+
+.animate-shooting-star {
+  animation: shooting-star var(--ss-dur, 9s) ease-out infinite;
+  animation-delay: var(--ss-delay, 0s);
+}
+
+.animate-aurora {
+  animation: aurora-sway 14s ease-in-out infinite;
+}
+
+.animate-water-ripple {
+  animation: water-ripple var(--wr-dur, 3.8s) ease-in-out infinite;
+  animation-delay: var(--wr-delay, 0s);
+}
+
+.animate-touch-sparkle {
+  animation: touch-sparkle-pop 0.85s ease-out forwards;
+}
+
+@keyframes rose-petal-fall {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotateZ(var(--rp-rot, 0deg)) rotateX(15deg) rotateY(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--rp-opacity, 0.85);
+  }
+  38% {
+    transform: translate3d(var(--rp-drift, 46px), 34vh, 0) rotateZ(calc(var(--rp-rot, 0deg) + 95deg)) rotateX(125deg) rotateY(85deg);
+  }
+  70% {
+    transform: translate3d(calc(var(--rp-drift, 46px) * -0.5), 72vh, 0) rotateZ(calc(var(--rp-rot, 0deg) + 195deg)) rotateX(245deg) rotateY(170deg);
+  }
+  90% {
+    opacity: var(--rp-opacity, 0.72);
+  }
+  100% {
+    transform: translate3d(calc(var(--rp-drift, 46px) * 0.7), 112vh, 0) rotateZ(calc(var(--rp-rot, 0deg) + 290deg)) rotateX(340deg) rotateY(240deg);
+    opacity: 0;
+  }
+}
+
+.animate-rose-petal {
+  animation: rose-petal-fall var(--rp-dur, 13s) linear infinite;
+  animation-delay: var(--rp-delay, 0s);
+}
+
+.soft-scroll-gold::-webkit-scrollbar {
+  width: 5px;
+}
+.soft-scroll-gold::-webkit-scrollbar-track {
+  background: transparent;
+}
+.soft-scroll-gold::-webkit-scrollbar-thumb {
+  background: rgba(245, 197, 107, 0.32);
+  border-radius: 999px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-twinkle,
   .animate-float-heart,
+  .animate-lantern-float,
+  .animate-lantern-flicker,
+  .animate-firefly,
+  .animate-halo-pulse,
+  .animate-shooting-star,
+  .animate-aurora,
+  .animate-water-ripple,
+  .animate-touch-sparkle,
+  .animate-rose-petal,
   .animate-bulb,
   .animate-stage-in,
   .animate-flame,

@@ -12,7 +12,12 @@ export interface ConfettiParticle {
   shape: 'rect' | 'circle' | 'heart';
 }
 
-const PALETTE = ['#ff7aa2', '#e84c7c', '#ffd98e', '#fff0f5', '#f6c97a', '#ff9eb8'];
+const PALETTES = {
+  birthday: ['#ff7aa2', '#e84c7c', '#ffd98e', '#fff0f5', '#f6c97a', '#ff9eb8'],
+  proposal: ['#ffd98e', '#f5b853', '#ff9e5e', '#fff6e0', '#b8d4ff', '#e8a84b'],
+} as const;
+
+export type ConfettiTheme = keyof typeof PALETTES;
 
 let particles: ConfettiParticle[] = [];
 let frameId: number | null = null;
@@ -85,7 +90,8 @@ export function fireConfetti(
   canvas: HTMLCanvasElement | null,
   originXRatio = 0.5,
   originYRatio = 0.45,
-  count = 64
+  count = 64,
+  theme: ConfettiTheme = 'birthday'
 ): void {
   if (!canvas) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -106,6 +112,8 @@ export function fireConfetti(
   const ox = width * originXRatio;
   const oy = height * originYRatio;
 
+  const palette = PALETTES[theme];
+
   for (let i = 0; i < count; i += 1) {
     const angle = Math.random() * Math.PI * 2;
     const speed = 3.2 + Math.random() * 8.6;
@@ -118,7 +126,7 @@ export function fireConfetti(
       size: 5 + Math.random() * 6,
       rotation: Math.random() * Math.PI,
       rotationSpeed: (Math.random() - 0.5) * 0.22,
-      color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+      color: palette[Math.floor(Math.random() * palette.length)],
       alpha: 1,
       decay: 0.008 + Math.random() * 0.008,
       shape: roll > 0.62 ? 'heart' : roll > 0.28 ? 'rect' : 'circle',

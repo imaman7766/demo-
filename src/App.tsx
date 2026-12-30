@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pencil, Volume2, VolumeX } from 'lucide-react';
 import { PersonalizeDrawer } from './components/PersonalizeDrawer';
+import { ProposalApp } from './components/proposal/ProposalApp';
+import { ProposalBackdrop } from './components/proposal/ProposalBackdrop';
 import { RomanticBackdrop } from './components/RomanticBackdrop';
 import { BalloonsStage } from './components/stages/BalloonsStage';
 import { CakeCandleStage } from './components/stages/CakeCandleStage';
@@ -23,6 +25,9 @@ import { CakeFlavorId, SurpriseConfig } from './types/surprise';
 const TOTAL_STEPS = 7;
 
 export default function App() {
+  const [activeTemplate, setActiveTemplate] = useState<'birthday' | 'proposal'>(() =>
+    isSharedLinkActive() ? 'birthday' : 'proposal'
+  );
   const [config, setConfig] = useState<SurpriseConfig>(() => {
     const loaded = loadSavedSurprise();
     return loaded;
@@ -33,7 +38,10 @@ export default function App() {
   const [selectedCake, setSelectedCake] = useState<CakeFlavorId>(config.defaultCake);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [proposalSkyBoosted, setProposalSkyBoosted] = useState(false);
   const confettiRef = useRef<HTMLCanvasElement | null>(null);
+
+  const isProposal = activeTemplate === 'proposal';
 
   useEffect(() => {
     if (!isSharedLinkActive()) {
@@ -47,8 +55,16 @@ export default function App() {
     };
   }, []);
 
-  const celebrate = useCallback((ox = 0.5, oy = 0.45, count = 64) => {
-    fireConfetti(confettiRef.current, ox, oy, count);
+  const celebrate = useCallback(
+    (ox = 0.5, oy = 0.45, count = 64) => {
+      fireConfetti(confettiRef.current, ox, oy, count, activeTemplate);
+    },
+    [activeTemplate]
+  );
+
+  const ensureMusicPlaying = useCallback(() => {
+    startMusic();
+    setMusicPlaying(true);
   }, []);
 
   const toggleMusic = () => {
@@ -131,9 +147,17 @@ export default function App() {
   const locked = config.lockEnabled && !isUnlocked;
 
   return (
-    <div className="relative h-[100dvh] w-full overflow-hidden bg-[#110814] text-white">
-      {/* Starry night sky + fairy lights + floating hearts */}
-      <RomanticBackdrop lightsOn={lightsOn} />
+    <div
+      className={`relative h-[100dvh] w-full overflow-hidden transition-colors duration-500 ${
+        isProposal ? 'bg-[#050a18] text-[#fdf6e9]' : 'bg-[#110814] text-white'
+      }`}
+    >
+      {/* Distinct atmosphere per template: Plum Fairy Lights vs. Sapphire Sky Lanterns */}
+      {isProposal ? (
+        <ProposalBackdrop boosted={proposalSkyBoosted} />
+      ) : (
+        <RomanticBackdrop lightsOn={lightsOn} />
+      )}
 
       {/* Confetti canvas overlay */}
       <canvas
@@ -142,134 +166,189 @@ export default function App() {
         className="pointer-events-none fixed inset-0 z-40 h-full w-full"
       />
 
-      {/* Ultra-minimal floating icon-only controls (NO navbar clutter!) */}
+      {/* Discreet top-left template switcher styled to match active canvas */}
+      <div
+        role="group"
+        aria-label="Choose template"
+        className={`fixed left-4 top-4 z-30 inline-flex items-center gap-0.5 rounded-full p-1 backdrop-blur-md transition-colors ${
+          isProposal
+            ? 'border border-[#f5c56b]/30 bg-[#071026]/55'
+            : 'border border-white/15 bg-black/28'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => setActiveTemplate('birthday')}
+          aria-pressed={!isProposal}
+          className={`min-h-[32px] rounded-full px-3 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+            isProposal
+              ? 'text-[#c9d4ee]/80 hover:text-white'
+              : 'bg-[#e84c7c] text-white shadow-sm'
+          }`}
+        >
+          Birthday
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTemplate('proposal')}
+          aria-pressed={isProposal}
+          className={`min-h-[32px] rounded-full px-3 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+            isProposal
+              ? 'bg-gradient-to-r from-[#ffdf99] to-[#e8a84b] text-[#16100a] font-semibold'
+              : 'text-white/65 hover:text-white'
+          }`}
+        >
+          Proposal
+        </button>
+      </div>
+
+      {/* Ultra-minimal floating icon-only controls */}
       <div className="fixed right-4 top-4 z-30 flex items-center gap-2">
         <button
           type="button"
           onClick={toggleMusic}
           aria-label={musicPlaying ? 'Mute music' : 'Play music'}
           aria-pressed={musicPlaying}
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/25 text-white/85 backdrop-blur-md transition-colors hover:bg-white/15 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-soft"
+          className={`flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
+            isProposal
+              ? 'border border-[#f5c56b]/32 bg-[#071026]/55 text-[#fffaf0] hover:bg-[#102046]/75 focus-visible:ring-[#ffd98e]'
+              : 'border border-white/15 bg-black/25 text-white/85 hover:bg-white/15 hover:text-white focus-visible:ring-rose-soft'
+          }`}
         >
           {musicPlaying ? (
-            <Volume2 className="h-4 w-4 text-[#ff9eb8]" aria-hidden="true" />
+            <Volume2
+              className={`h-4 w-4 ${isProposal ? 'text-[#ffd98e]' : 'text-[#ff9eb8]'}`}
+              aria-hidden="true"
+            />
           ) : (
             <VolumeX className="h-4 w-4" aria-hidden="true" />
           )}
         </button>
 
-        <button
-          type="button"
-          onClick={() => setDrawerOpen(true)}
-          aria-label="Personalize surprise"
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/25 text-white/75 backdrop-blur-md transition-colors hover:bg-white/15 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-soft"
-        >
-          <Pencil className="h-4 w-4" aria-hidden="true" />
-        </button>
+        {!isProposal && (
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            aria-label="Personalize surprise"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/25 text-white/75 backdrop-blur-md transition-colors hover:bg-white/15 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-soft"
+          >
+            <Pencil className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
       </div>
 
-      {/* Active Full-Screen Step Stage */}
-      <main className="relative z-10 h-full w-full">
-        {locked ? (
-          <SecretCodeStage config={config} onUnlock={handleUnlock} />
-        ) : (
-          <>
-            {step === 0 && (
-              <GreetingStage config={config} onStart={handleStart} />
-            )}
+      {activeTemplate === 'proposal' ? (
+        <ProposalApp
+          onCelebrate={celebrate}
+          onStartMusic={ensureMusicPlaying}
+          onBoostSky={setProposalSkyBoosted}
+        />
+      ) : (
+        <>
+          {/* Active Full-Screen Step Stage */}
+          <main className="relative z-10 h-full w-full">
+            {locked ? (
+              <SecretCodeStage config={config} onUnlock={handleUnlock} />
+            ) : (
+              <>
+                {step === 0 && (
+                  <GreetingStage config={config} onStart={handleStart} />
+                )}
 
-            {step === 1 && (
-              <LightsStage
-                config={config}
-                lightsOn={lightsOn}
-                onTurnOnLights={handleTurnOnLights}
-                onNext={() => setStep(2)}
-              />
-            )}
+                {step === 1 && (
+                  <LightsStage
+                    config={config}
+                    lightsOn={lightsOn}
+                    onTurnOnLights={handleTurnOnLights}
+                    onNext={() => setStep(2)}
+                  />
+                )}
 
-            {step === 2 && (
-              <BalloonsStage
-                config={config}
-                onCelebrate={celebrate}
-                onNext={() => setStep(3)}
-              />
-            )}
+                {step === 2 && (
+                  <BalloonsStage
+                    config={config}
+                    onCelebrate={celebrate}
+                    onNext={() => setStep(3)}
+                  />
+                )}
 
-            {step === 3 && (
-              <CakeChoiceStage
-                selectedFlavor={selectedCake}
-                onSelect={(flavor) => {
-                  setSelectedCake(flavor);
-                  setConfig((prev) => ({ ...prev, defaultCake: flavor }));
-                }}
-                onNext={() => setStep(4)}
-              />
-            )}
+                {step === 3 && (
+                  <CakeChoiceStage
+                    selectedFlavor={selectedCake}
+                    onSelect={(flavor) => {
+                      setSelectedCake(flavor);
+                      setConfig((prev) => ({ ...prev, defaultCake: flavor }));
+                    }}
+                    onNext={() => setStep(4)}
+                  />
+                )}
 
-            {step === 4 && (
-              <CakeCandleStage
-                config={config}
-                selectedFlavor={selectedCake}
-                onCelebrate={celebrate}
-                onNext={() => setStep(5)}
-              />
-            )}
+                {step === 4 && (
+                  <CakeCandleStage
+                    config={config}
+                    selectedFlavor={selectedCake}
+                    onCelebrate={celebrate}
+                    onNext={() => setStep(5)}
+                  />
+                )}
 
-            {step === 5 && (
-              <PhotoStackStage config={config} onNext={() => setStep(6)} />
-            )}
+                {step === 5 && (
+                  <PhotoStackStage config={config} onNext={() => setStep(6)} />
+                )}
 
-            {step === 6 && (
-              <LetterFinaleStage
-                config={config}
-                onCelebrate={celebrate}
-                onReplay={handleReplay}
-              />
+                {step === 6 && (
+                  <LetterFinaleStage
+                    config={config}
+                    onCelebrate={celebrate}
+                    onReplay={handleReplay}
+                  />
+                )}
+              </>
             )}
-          </>
-        )}
-      </main>
+          </main>
 
-      {/* Subtle bottom progress dots (hidden while locked) */}
-      {!locked && (
-        <nav
-          aria-label="Surprise steps"
-          className="fixed bottom-4 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/25 px-3.5 py-2 backdrop-blur-md border border-white/10"
-        >
-          {Array.from({ length: TOTAL_STEPS }, (_, i) => {
-            const active = i === step;
-            return (
-              <button
-                key={i}
-                type="button"
-                onClick={() => handleSelectStepDot(i)}
-                aria-label={`Go to step ${i + 1}`}
-                aria-current={active ? 'step' : undefined}
-                className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                  active
-                    ? 'w-6 bg-[#ff7aa2] shadow-[0_0_10px_rgba(255,122,162,0.85)]'
-                    : i < step
-                    ? 'w-2 bg-white/55 hover:bg-white/80'
-                    : 'w-2 bg-white/25 hover:bg-white/50'
-                }`}
-              />
-            );
-          })}
-        </nav>
+          {/* Subtle bottom progress dots (hidden while locked) */}
+          {!locked && (
+            <nav
+              aria-label="Surprise steps"
+              className="fixed bottom-4 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/25 px-3.5 py-2 backdrop-blur-md border border-white/10"
+            >
+              {Array.from({ length: TOTAL_STEPS }, (_, i) => {
+                const active = i === step;
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => handleSelectStepDot(i)}
+                    aria-label={`Go to step ${i + 1}`}
+                    aria-current={active ? 'step' : undefined}
+                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                      active
+                        ? 'w-6 bg-[#ff7aa2] shadow-[0_0_10px_rgba(255,122,162,0.85)]'
+                        : i < step
+                        ? 'w-2 bg-white/55 hover:bg-white/80'
+                        : 'w-2 bg-white/25 hover:bg-white/50'
+                    }`}
+                  />
+                );
+              })}
+            </nav>
+          )}
+
+          {/* Personalize Slide-Over Sheet */}
+          <PersonalizeDrawer
+            open={drawerOpen}
+            config={config}
+            onChange={handleConfigChange}
+            onClose={() => setDrawerOpen(false)}
+            onReset={handleReset}
+            onPreviewLock={() => {
+              setDrawerOpen(false);
+              handleReplay();
+            }}
+          />
+        </>
       )}
-
-      {/* Personalize Slide-Over Sheet */}
-      <PersonalizeDrawer
-        open={drawerOpen}
-        config={config}
-        onChange={handleConfigChange}
-        onClose={() => setDrawerOpen(false)}
-        onReset={handleReset}
-        onPreviewLock={() => {
-          setDrawerOpen(false);
-          handleReplay();
-        }}
-      />
     </div>
   );
 }
