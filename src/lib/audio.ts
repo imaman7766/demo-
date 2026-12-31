@@ -1,15 +1,16 @@
 // Lightweight synthesized Web Audio API soundtracks & tactile SFX (no external audio URLs).
 // Birthday: classic F-major music box tune.
 // Proposal: romantic twilight felt-piano arpeggio with warm ambient pad & harp glissando in D major.
+// New Year: nostalgic G-major Auld Lang Syne glockenspiel chime waltz + countdown tick & firework pop.
 
-export type MusicMode = 'birthday' | 'proposal';
+export type MusicMode = 'birthday' | 'proposal' | 'newyear';
 
 let audioCtx: AudioContext | null = null;
 let melodyTimer: number | null = null;
 let noteTimers: number[] = [];
 let isPlayingState = false;
 let stepIndex = 0;
-let currentMode: MusicMode = 'proposal';
+let currentMode: MusicMode = 'newyear';
 
 function clearScheduledAudio(): void {
   if (melodyTimer !== null) {
@@ -37,120 +38,144 @@ function ensureContext(): AudioContext | null {
 
 // ---------- BIRTHDAY TRACK: Classic F-major Music Box ----------
 const BIRTHDAY_MELODY: Array<{ freq: number; dur: number; bass?: number }> = [
-  { freq: 261.63, dur: 0.42, bass: 174.61 }, // C4
+  { freq: 261.63, dur: 0.42, bass: 174.61 },
   { freq: 261.63, dur: 0.28 },
-  { freq: 293.66, dur: 0.72 }, // D4
-  { freq: 261.63, dur: 0.72 }, // C4
-  { freq: 349.23, dur: 0.72, bass: 174.61 }, // F4
-  { freq: 329.63, dur: 1.25, bass: 130.81 }, // E4
-
-  { freq: 261.63, dur: 0.42, bass: 130.81 }, // C4
+  { freq: 293.66, dur: 0.72 },
+  { freq: 261.63, dur: 0.72 },
+  { freq: 349.23, dur: 0.72, bass: 174.61 },
+  { freq: 329.63, dur: 1.25, bass: 130.81 },
+  { freq: 261.63, dur: 0.42, bass: 130.81 },
   { freq: 261.63, dur: 0.28 },
-  { freq: 293.66, dur: 0.72 }, // D4
-  { freq: 261.63, dur: 0.72 }, // C4
-  { freq: 392.0, dur: 0.72, bass: 196.0 }, // G4
-  { freq: 349.23, dur: 1.25, bass: 174.61 }, // F4
-
-  { freq: 261.63, dur: 0.42, bass: 174.61 }, // C4
+  { freq: 293.66, dur: 0.72 },
+  { freq: 261.63, dur: 0.72 },
+  { freq: 392.0, dur: 0.72, bass: 196.0 },
+  { freq: 349.23, dur: 1.25, bass: 174.61 },
+  { freq: 261.63, dur: 0.42, bass: 174.61 },
   { freq: 261.63, dur: 0.28 },
-  { freq: 523.25, dur: 0.72, bass: 174.61 }, // C5
-  { freq: 440.0, dur: 0.72 }, // A4
-  { freq: 349.23, dur: 0.72, bass: 233.08 }, // F4
-  { freq: 329.63, dur: 0.72 }, // E4
-  { freq: 293.66, dur: 1.05, bass: 233.08 }, // D4
-
-  { freq: 466.16, dur: 0.42, bass: 233.08 }, // Bb4
+  { freq: 523.25, dur: 0.72, bass: 174.61 },
+  { freq: 440.0, dur: 0.72 },
+  { freq: 349.23, dur: 0.72, bass: 233.08 },
+  { freq: 329.63, dur: 0.72 },
+  { freq: 293.66, dur: 1.05, bass: 233.08 },
+  { freq: 466.16, dur: 0.42, bass: 233.08 },
   { freq: 466.16, dur: 0.28 },
-  { freq: 440.0, dur: 0.72, bass: 174.61 }, // A4
-  { freq: 349.23, dur: 0.72 }, // F4
-  { freq: 392.0, dur: 0.72, bass: 196.0 }, // G4
-  { freq: 349.23, dur: 1.5, bass: 174.61 }, // F4
+  { freq: 440.0, dur: 0.72, bass: 174.61 },
+  { freq: 349.23, dur: 0.72 },
+  { freq: 392.0, dur: 0.72, bass: 196.0 },
+  { freq: 349.23, dur: 1.5, bass: 174.61 },
 ];
 
 // ---------- PROPOSAL TRACK: Romantic Felt-Piano & Warm String Pad (D major) ----------
 interface ProposalBar {
-  pad: number[]; // Sustained warm chord notes
+  pad: number[];
   notes: Array<{ freq: number; ms: number; dur: number; gain?: number }>;
   lengthMs: number;
 }
 
 const PROPOSAL_BARS: ProposalBar[] = [
-  // Dmaj7 — gentle dawn longing
   {
-    pad: [146.83, 220.0, 277.18], // D3 A3 C#4
+    pad: [146.83, 220.0, 277.18],
     lengthMs: 3200,
     notes: [
-      { freq: 293.66, ms: 0, dur: 1.8, gain: 0.048 }, // D4
-      { freq: 369.99, ms: 420, dur: 1.6, gain: 0.044 }, // F#4
-      { freq: 440.0, ms: 840, dur: 1.9, gain: 0.05 }, // A4
-      { freq: 554.37, ms: 1260, dur: 2.2, gain: 0.056 }, // C#5
-      { freq: 440.0, ms: 1850, dur: 1.6, gain: 0.042 }, // A4
-      { freq: 587.33, ms: 2350, dur: 2.1, gain: 0.052 }, // D5
+      { freq: 293.66, ms: 0, dur: 1.8, gain: 0.048 },
+      { freq: 369.99, ms: 420, dur: 1.6, gain: 0.044 },
+      { freq: 440.0, ms: 840, dur: 1.9, gain: 0.05 },
+      { freq: 554.37, ms: 1260, dur: 2.2, gain: 0.056 },
+      { freq: 440.0, ms: 1850, dur: 1.6, gain: 0.042 },
+      { freq: 587.33, ms: 2350, dur: 2.1, gain: 0.052 },
     ],
   },
-  // A/C# — soft yearning resolution
   {
-    pad: [138.59, 220.0, 277.18], // C#3 A3 C#4
+    pad: [138.59, 220.0, 277.18],
     lengthMs: 3200,
     notes: [
-      { freq: 554.37, ms: 0, dur: 2.0, gain: 0.054 }, // C#5
-      { freq: 440.0, ms: 460, dur: 1.5, gain: 0.042 }, // A4
-      { freq: 329.63, ms: 900, dur: 1.6, gain: 0.042 }, // E4
-      { freq: 493.88, ms: 1380, dur: 1.8, gain: 0.048 }, // B4
-      { freq: 440.0, ms: 2050, dur: 2.1, gain: 0.05 }, // A4
-      { freq: 369.99, ms: 2620, dur: 1.6, gain: 0.04 }, // F#4
+      { freq: 554.37, ms: 0, dur: 2.0, gain: 0.054 },
+      { freq: 440.0, ms: 460, dur: 1.5, gain: 0.042 },
+      { freq: 329.63, ms: 900, dur: 1.6, gain: 0.042 },
+      { freq: 493.88, ms: 1380, dur: 1.8, gain: 0.048 },
+      { freq: 440.0, ms: 2050, dur: 2.1, gain: 0.05 },
+      { freq: 369.99, ms: 2620, dur: 1.6, gain: 0.04 },
     ],
   },
-  // Bm7 — tender emotional heart
   {
-    pad: [123.47, 185.0, 293.66], // B2 F#3 D4
+    pad: [123.47, 185.0, 293.66],
     lengthMs: 3200,
     notes: [
-      { freq: 293.66, ms: 0, dur: 1.7, gain: 0.046 }, // D4
-      { freq: 369.99, ms: 420, dur: 1.6, gain: 0.044 }, // F#4
-      { freq: 493.88, ms: 860, dur: 1.9, gain: 0.052 }, // B4
-      { freq: 587.33, ms: 1360, dur: 2.3, gain: 0.056 }, // D5
-      { freq: 659.25, ms: 1980, dur: 1.9, gain: 0.054 }, // E5
-      { freq: 554.37, ms: 2560, dur: 1.8, gain: 0.048 }, // C#5
+      { freq: 293.66, ms: 0, dur: 1.7, gain: 0.046 },
+      { freq: 369.99, ms: 420, dur: 1.6, gain: 0.044 },
+      { freq: 493.88, ms: 860, dur: 1.9, gain: 0.052 },
+      { freq: 587.33, ms: 1360, dur: 2.3, gain: 0.056 },
+      { freq: 659.25, ms: 1980, dur: 1.9, gain: 0.054 },
+      { freq: 554.37, ms: 2560, dur: 1.8, gain: 0.048 },
     ],
   },
-  // Gmaj7 — luminous hope under lanterns
   {
-    pad: [196.0, 246.94, 369.99], // G3 B3 F#4
+    pad: [196.0, 246.94, 369.99],
     lengthMs: 3200,
     notes: [
-      { freq: 493.88, ms: 0, dur: 2.0, gain: 0.052 }, // B4
-      { freq: 392.0, ms: 460, dur: 1.6, gain: 0.042 }, // G4
-      { freq: 587.33, ms: 920, dur: 2.1, gain: 0.054 }, // D5
-      { freq: 739.99, ms: 1460, dur: 2.5, gain: 0.052 }, // F#5
-      { freq: 659.25, ms: 2150, dur: 1.9, gain: 0.046 }, // E5
-      { freq: 587.33, ms: 2680, dur: 1.7, gain: 0.042 }, // D5
+      { freq: 493.88, ms: 0, dur: 2.0, gain: 0.052 },
+      { freq: 392.0, ms: 460, dur: 1.6, gain: 0.042 },
+      { freq: 587.33, ms: 920, dur: 2.1, gain: 0.054 },
+      { freq: 739.99, ms: 1460, dur: 2.5, gain: 0.052 },
+      { freq: 659.25, ms: 2150, dur: 1.9, gain: 0.046 },
+      { freq: 587.33, ms: 2680, dur: 1.7, gain: 0.042 },
     ],
   },
-  // Em7 — quiet breath
   {
-    pad: [164.81, 246.94, 293.66], // E3 B3 D4
+    pad: [164.81, 246.94, 293.66],
     lengthMs: 3000,
     notes: [
-      { freq: 329.63, ms: 0, dur: 1.8, gain: 0.046 }, // E4
-      { freq: 392.0, ms: 440, dur: 1.6, gain: 0.044 }, // G4
-      { freq: 493.88, ms: 880, dur: 1.8, gain: 0.05 }, // B4
-      { freq: 587.33, ms: 1400, dur: 2.0, gain: 0.05 }, // D5
-      { freq: 493.88, ms: 2150, dur: 1.9, gain: 0.044 }, // B4
+      { freq: 329.63, ms: 0, dur: 1.8, gain: 0.046 },
+      { freq: 392.0, ms: 440, dur: 1.6, gain: 0.044 },
+      { freq: 493.88, ms: 880, dur: 1.8, gain: 0.05 },
+      { freq: 587.33, ms: 1400, dur: 2.0, gain: 0.05 },
+      { freq: 493.88, ms: 2150, dur: 1.9, gain: 0.044 },
     ],
   },
-  // A7sus4 -> A7 — warm golden resolve back into D
   {
-    pad: [110.0, 220.0, 329.63], // A2 A3 E4
+    pad: [110.0, 220.0, 329.63],
     lengthMs: 3400,
     notes: [
-      { freq: 392.0, ms: 0, dur: 1.7, gain: 0.046 }, // G4
-      { freq: 440.0, ms: 440, dur: 1.6, gain: 0.046 }, // A4
-      { freq: 587.33, ms: 900, dur: 1.9, gain: 0.052 }, // D5
-      { freq: 554.37, ms: 1750, dur: 2.4, gain: 0.054 }, // C#5
-      { freq: 440.0, ms: 2480, dur: 2.2, gain: 0.042 }, // A4
+      { freq: 392.0, ms: 0, dur: 1.7, gain: 0.046 },
+      { freq: 440.0, ms: 440, dur: 1.6, gain: 0.046 },
+      { freq: 587.33, ms: 900, dur: 1.9, gain: 0.052 },
+      { freq: 554.37, ms: 1750, dur: 2.4, gain: 0.054 },
+      { freq: 440.0, ms: 2480, dur: 2.2, gain: 0.042 },
     ],
   },
+];
+
+// ---------- NEW YEAR TRACK: Warm Auld Lang Syne Midnight Chime & Pad (G major) ----------
+const NEWYEAR_MELODY: Array<{ freq: number; dur: number; pad?: number[] }> = [
+  { freq: 293.66, dur: 0.56, pad: [196.0, 246.94, 293.66] }, // D4 (G)
+  { freq: 392.0, dur: 0.78 }, // G4
+  { freq: 392.0, dur: 0.34 }, // G4
+  { freq: 392.0, dur: 0.56 }, // G4
+  { freq: 493.88, dur: 0.56, pad: [196.0, 246.94, 392.0] }, // B4
+  { freq: 440.0, dur: 0.78, pad: [146.83, 220.0, 293.66] }, // A4 (D)
+  { freq: 392.0, dur: 0.34 }, // G4
+  { freq: 440.0, dur: 0.56 }, // A4
+  { freq: 493.88, dur: 0.56 }, // B4
+  { freq: 392.0, dur: 0.78, pad: [196.0, 246.94, 293.66] }, // G4 (G)
+  { freq: 392.0, dur: 0.34 }, // G4
+  { freq: 493.88, dur: 0.56 }, // B4
+  { freq: 587.33, dur: 0.56 }, // D5
+  { freq: 659.25, dur: 1.25, pad: [130.81, 196.0, 329.63] }, // E5 (C)
+
+  { freq: 659.25, dur: 0.56 }, // E5
+  { freq: 587.33, dur: 0.78, pad: [196.0, 246.94, 293.66] }, // D5 (G)
+  { freq: 493.88, dur: 0.34 }, // B4
+  { freq: 493.88, dur: 0.56 }, // B4
+  { freq: 392.0, dur: 0.56 }, // G4
+  { freq: 440.0, dur: 0.78, pad: [146.83, 220.0, 293.66] }, // A4 (D)
+  { freq: 392.0, dur: 0.34 }, // G4
+  { freq: 440.0, dur: 0.56 }, // A4
+  { freq: 493.88, dur: 0.56, pad: [164.81, 246.94, 329.63] }, // B4 (Em)
+  { freq: 392.0, dur: 0.78, pad: [130.81, 196.0, 246.94] }, // G4 (Cmaj7)
+  { freq: 329.63, dur: 0.34 }, // E4
+  { freq: 329.63, dur: 0.56 }, // E4
+  { freq: 293.66, dur: 0.56, pad: [146.83, 220.0, 293.66] }, // D4 (D)
+  { freq: 392.0, dur: 1.45, pad: [196.0, 246.94, 392.0] }, // G4 (G home)
 ];
 
 function playMusicBoxTone(freq: number, duration: number, gainLevel = 0.065) {
@@ -186,7 +211,6 @@ function playMusicBoxTone(freq: number, duration: number, gainLevel = 0.065) {
   overtone.stop(now + duration * 1.5 + 0.1);
 }
 
-// Warm felt-piano tone with subtle low-pass warmth & shimmer echo
 function playFeltPianoTone(freq: number, duration: number, gainLevel = 0.05) {
   const ctx = ensureContext();
   if (!ctx) return;
@@ -200,7 +224,6 @@ function playFeltPianoTone(freq: number, duration: number, gainLevel = 0.05) {
   oscMain.type = 'triangle';
   oscMain.frequency.setValueAtTime(freq, now);
 
-  // Subtle warm chorus detune
   oscSoft.type = 'sine';
   oscSoft.frequency.setValueAtTime(freq * 1.0022, now);
 
@@ -223,8 +246,42 @@ function playFeltPianoTone(freq: number, duration: number, gainLevel = 0.05) {
   oscSoft.stop(now + duration + 0.12);
 }
 
-// Lush warm ambient pad chord drifting beneath the piano
-function playWarmPad(freqs: number[], durationSec: number) {
+// Sparkling champagne glockenspiel bell for New Year 2027
+function playChampagneBell(freq: number, duration: number, gainLevel = 0.046) {
+  const ctx = ensureContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const shimmer = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const shimmerGain = ctx.createGain();
+
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, now);
+
+  shimmer.type = 'sine';
+  shimmer.frequency.setValueAtTime(freq * 3, now);
+
+  shimmerGain.gain.setValueAtTime(0.09, now);
+  shimmerGain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.65);
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(gainLevel, now + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(duration * 1.7, 0.85));
+
+  osc.connect(gain);
+  shimmer.connect(shimmerGain);
+  shimmerGain.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start(now);
+  shimmer.start(now);
+  osc.stop(now + Math.max(duration * 1.8, 0.95));
+  shimmer.stop(now + Math.max(duration * 1.8, 0.95));
+}
+
+function playWarmPad(freqs: number[], durationSec: number, gainLevel = 0.026) {
   const ctx = ensureContext();
   if (!ctx) return;
 
@@ -235,8 +292,8 @@ function playWarmPad(freqs: number[], durationSec: number) {
 
   const master = ctx.createGain();
   master.gain.setValueAtTime(0.0001, now);
-  master.gain.linearRampToValueAtTime(0.028, now + 0.9);
-  master.gain.setValueAtTime(0.024, now + durationSec * 0.65);
+  master.gain.linearRampToValueAtTime(gainLevel, now + 0.85);
+  master.gain.setValueAtTime(gainLevel * 0.85, now + durationSec * 0.65);
   master.gain.exponentialRampToValueAtTime(0.0001, now + durationSec + 0.6);
 
   filter.connect(master);
@@ -266,7 +323,17 @@ function scheduleNextStep() {
     return;
   }
 
-  // Proposal romantic twilight piano & string pad
+  if (currentMode === 'newyear') {
+    const note = NEWYEAR_MELODY[stepIndex % NEWYEAR_MELODY.length];
+    playChampagneBell(note.freq, note.dur, 0.045);
+    if (note.pad) {
+      playWarmPad(note.pad, 2.5, 0.022);
+    }
+    stepIndex += 1;
+    melodyTimer = window.setTimeout(scheduleNextStep, note.dur * 900);
+    return;
+  }
+
   const bar = PROPOSAL_BARS[stepIndex % PROPOSAL_BARS.length];
   playWarmPad(bar.pad, bar.lengthMs / 1000);
   noteTimers = bar.notes.map((n) =>
@@ -352,6 +419,47 @@ export function playBalloonPop(): void {
   noise.start(now);
 }
 
+export function playFireworkPop(): void {
+  const ctx = ensureContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  const bufferSize = Math.floor(ctx.sampleRate * 0.22);
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i += 1) {
+    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 2.2);
+  }
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(1100, now);
+  filter.frequency.exponentialRampToValueAtTime(260, now + 0.22);
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.075, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+  source.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+  source.start(now);
+}
+
+export function playCountdownTick(final = false): void {
+  const ctx = ensureContext();
+  if (!ctx) return;
+  if (final) {
+    playChampagneBell(587.33, 1.4, 0.06);
+    window.setTimeout(() => playChampagneBell(783.99, 1.6, 0.065), 80);
+    window.setTimeout(() => playChampagneBell(1046.5, 1.8, 0.055), 160);
+    return;
+  }
+  playChampagneBell(392.0, 0.5, 0.05);
+}
+
 export function playCandleBlow(): void {
   const ctx = ensureContext();
   if (!ctx) return;
@@ -382,12 +490,21 @@ export function playCandleBlow(): void {
 
 export function playChime(): void {
   if (currentMode === 'proposal') {
-    // Shimmering dreamy harp glissando in Dmaj9
     const harp = [293.66, 369.99, 440.0, 554.37, 659.25, 739.99];
     harp.forEach((freq, idx) => {
       window.setTimeout(() => {
         playFeltPianoTone(freq, 1.35, 0.036 - idx * 0.002);
       }, idx * 72);
+    });
+    return;
+  }
+
+  if (currentMode === 'newyear') {
+    const chimes = [392.0, 493.88, 587.33, 783.99];
+    chimes.forEach((freq, idx) => {
+      window.setTimeout(() => {
+        playChampagneBell(freq, 1.1, 0.042);
+      }, idx * 65);
     });
     return;
   }

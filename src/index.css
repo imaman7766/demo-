@@ -489,6 +489,80 @@
   border-radius: 999px;
 }
 
+/* New Year 2027 template: Obsidian Velvet, Champagne Gold & Real Midnight Fireworks */
+.theme-newyear {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #f8f2e4;
+  background-color: transparent;
+}
+
+.theme-newyear h1,
+.theme-newyear h2,
+.theme-newyear h3,
+.theme-newyear .font-gala {
+  font-family: "Cinzel", Georgia, serif;
+  text-wrap: balance;
+}
+
+.theme-newyear ::selection {
+  background-color: rgba(242, 200, 117, 0.35);
+  color: #fffaf0;
+}
+
+.gold-foil-text {
+  background: linear-gradient(110deg, #fce7b2 0%, #e5a948 35%, #fff5d6 52%, #c9882b 78%, #fae09c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.newyear-letter-sheet {
+  background:
+    radial-gradient(circle at 16% 10%, rgba(242, 200, 117, 0.14) 0%, transparent 48%),
+    linear-gradient(180deg, #1b1510 0%, #0e0b08 100%);
+  color: #f7eedb;
+}
+
+@keyframes gold-dust-dissolve {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.86);
+    filter: blur(6px);
+  }
+}
+
+@keyframes countdown-pop {
+  0% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  85% {
+    opacity: 1;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+
+.animate-dissolve {
+  animation: gold-dust-dissolve 0.65s ease-out forwards;
+}
+
+.animate-countdown-pop {
+  animation: countdown-pop 0.92s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-twinkle,
   .animate-float-heart,
@@ -501,6 +575,8 @@
   .animate-water-ripple,
   .animate-touch-sparkle,
   .animate-rose-petal,
+  .animate-dissolve,
+  .animate-countdown-pop,
   .animate-bulb,
   .animate-stage-in,
   .animate-flame,

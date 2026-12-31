@@ -15,6 +15,7 @@ export interface ConfettiParticle {
 const PALETTES = {
   birthday: ['#ff7aa2', '#e84c7c', '#ffd98e', '#fff0f5', '#f6c97a', '#ff9eb8'],
   proposal: ['#ffd98e', '#f5b853', '#ff9e5e', '#fff6e0', '#b8d4ff', '#e8a84b'],
+  newyear: ['#f9db8e', '#e5a948', '#ffffff', '#ffad85', '#d4d8e2', '#fcebb8'],
 } as const;
 
 export type ConfettiTheme = keyof typeof PALETTES;

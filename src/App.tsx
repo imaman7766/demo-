@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pencil, Volume2, VolumeX } from 'lucide-react';
+import { NewYearApp } from './components/newyear/NewYearApp';
+import { NewYearBackdrop } from './components/newyear/NewYearBackdrop';
 import { PersonalizeDrawer } from './components/PersonalizeDrawer';
 import { ProposalApp } from './components/proposal/ProposalApp';
 import { ProposalBackdrop } from './components/proposal/ProposalBackdrop';
@@ -12,42 +14,66 @@ import { LetterFinaleStage } from './components/stages/LetterFinaleStage';
 import { LightsStage } from './components/stages/LightsStage';
 import { PhotoStackStage } from './components/stages/PhotoStackStage';
 import { SecretCodeStage } from './components/stages/SecretCodeStage';
+import { createNewYearDefault } from './data/defaultNewYear';
 import { getDisplayDefault } from './data/stagePalette';
 import { playChime, setMusicMode, startMusic, stopMusic } from './lib/audio';
 import { fireConfetti } from './lib/confetti';
+import {
+  isNewYearSharedLinkActive,
+  loadSavedNewYear,
+  NEWYEAR_STORAGE_KEY,
+  saveNewYear,
+} from './lib/newYearShare';
 import {
   isSharedLinkActive,
   loadSavedSurprise,
   saveSurprise,
 } from './lib/share';
+import { NewYearConfig } from './types/newyear';
 import { CakeFlavorId, SurpriseConfig } from './types/surprise';
 
 const TOTAL_STEPS = 7;
 
+type TemplateId = 'newyear' | 'proposal' | 'birthday';
+
 export default function App() {
-  const [activeTemplate, setActiveTemplate] = useState<'birthday' | 'proposal'>(() =>
-    isSharedLinkActive() ? 'birthday' : 'proposal'
-  );
+  const [activeTemplate, setActiveTemplate] = useState<TemplateId>(() => {
+    if (isSharedLinkActive()) return 'birthday';
+    if (isNewYearSharedLinkActive()) return 'newyear';
+    return 'newyear';
+  });
   const [config, setConfig] = useState<SurpriseConfig>(() => {
     const loaded = loadSavedSurprise();
     return loaded;
   });
+  const [nyConfig, setNyConfig] = useState<NewYearConfig>(() =>
+    loadSavedNewYear()
+  );
   const [isUnlocked, setIsUnlocked] = useState<boolean>(() => !config.lockEnabled);
   const [step, setStep] = useState(0);
   const [lightsOn, setLightsOn] = useState(false);
   const [selectedCake, setSelectedCake] = useState<CakeFlavorId>(config.defaultCake);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [nyDrawerOpen, setNyDrawerOpen] = useState(false);
   const [proposalSkyBoosted, setProposalSkyBoosted] = useState(false);
+  const [newYearFinale, setNewYearFinale] = useState(false);
   const confettiRef = useRef<HTMLCanvasElement | null>(null);
 
   const isProposal = activeTemplate === 'proposal';
+  const isNewYear = activeTemplate === 'newyear';
 
   useEffect(() => {
     if (!isSharedLinkActive()) {
       saveSurprise(config);
     }
   }, [config]);
+
+  useEffect(() => {
+    if (!isNewYearSharedLinkActive()) {
+      saveNewYear(nyConfig);
+    }
+  }, [nyConfig]);
 
   useEffect(() => {
     setMusicMode(activeTemplate);
@@ -141,6 +167,19 @@ export default function App() {
     }
   };
 
+  const handleResetNewYear = () => {
+    const fresh = createNewYearDefault('everyone');
+    setNyConfig(fresh);
+    try {
+      window.localStorage.removeItem(NEWYEAR_STORAGE_KEY);
+      if (window.location.hash.startsWith('#ny=')) {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  };
+
   const handleSelectStepDot = (targetStep: number) => {
     if (targetStep >= 2 && !lightsOn) {
       setLightsOn(true);
@@ -153,11 +192,17 @@ export default function App() {
   return (
     <div
       className={`relative h-[100dvh] w-full overflow-hidden transition-colors duration-500 ${
-        isProposal ? 'bg-[#050a18] text-[#fdf6e9]' : 'bg-[#110814] text-white'
+        isNewYear
+          ? 'bg-[#070506] text-[#f8f2e4]'
+          : isProposal
+          ? 'bg-[#050a18] text-[#fdf6e9]'
+          : 'bg-[#110814] text-white'
       }`}
     >
-      {/* Distinct atmosphere per template: Plum Fairy Lights vs. Sapphire Sky Lanterns */}
-      {isProposal ? (
+      {/* Distinct atmosphere per template */}
+      {isNewYear ? (
+        <NewYearBackdrop finale={newYearFinale} />
+      ) : isProposal ? (
         <ProposalBackdrop boosted={proposalSkyBoosted} />
       ) : (
         <RomanticBackdrop lightsOn={lightsOn} />
@@ -174,54 +219,68 @@ export default function App() {
       <div
         role="group"
         aria-label="Choose template"
-        className={`fixed left-4 top-4 z-30 inline-flex items-center gap-0.5 rounded-full p-1 backdrop-blur-md transition-colors ${
-          isProposal
+        className={`fixed left-3 sm:left-4 top-4 z-30 inline-flex items-center gap-0.5 rounded-full p-1 backdrop-blur-md transition-colors ${
+          isNewYear
+            ? 'border border-[#f2ce7e]/30 bg-[#0d0a07]/65'
+            : isProposal
             ? 'border border-[#f5c56b]/30 bg-[#071026]/55'
             : 'border border-white/15 bg-black/28'
         }`}
       >
-        <button
-          type="button"
-          onClick={() => setActiveTemplate('birthday')}
-          aria-pressed={!isProposal}
-          className={`min-h-[32px] rounded-full px-3 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-            isProposal
-              ? 'text-[#c9d4ee]/80 hover:text-white'
-              : 'bg-[#e84c7c] text-white shadow-sm'
-          }`}
-        >
-          Birthday
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTemplate('proposal')}
-          aria-pressed={isProposal}
-          className={`min-h-[32px] rounded-full px-3 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-            isProposal
-              ? 'bg-gradient-to-r from-[#ffdf99] to-[#e8a84b] text-[#16100a] font-semibold'
-              : 'text-white/65 hover:text-white'
-          }`}
-        >
-          Proposal
-        </button>
+        {(
+          [
+            { id: 'newyear', label: 'New Year' },
+            { id: 'proposal', label: 'Proposal' },
+            { id: 'birthday', label: 'Birthday' },
+          ] as const
+        ).map((item) => {
+          const active = activeTemplate === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setActiveTemplate(item.id)}
+              aria-pressed={active}
+              className={`min-h-[32px] rounded-full px-2.5 sm:px-3 text-xs transition-colors whitespace-nowrap cursor-pointer ${
+                active
+                  ? item.id === 'newyear'
+                    ? 'bg-gradient-to-r from-[#fce7b2] to-[#e5a948] font-semibold text-[#161108]'
+                    : item.id === 'proposal'
+                    ? 'bg-gradient-to-r from-[#ffdf99] to-[#e8a84b] font-semibold text-[#16100a]'
+                    : 'bg-[#e84c7c] font-medium text-white shadow-sm'
+                  : 'text-white/70 hover:text-white font-medium'
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Ultra-minimal floating icon-only controls */}
-      <div className="fixed right-4 top-4 z-30 flex items-center gap-2">
+      <div className="fixed right-3 sm:right-4 top-4 z-30 flex items-center gap-2">
         <button
           type="button"
           onClick={toggleMusic}
           aria-label={musicPlaying ? 'Mute music' : 'Play music'}
           aria-pressed={musicPlaying}
           className={`flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
-            isProposal
+            isNewYear
+              ? 'border border-[#f2ce7e]/35 bg-[#0d0a07]/65 text-[#fff8e8] hover:bg-[#1a140d] focus-visible:ring-[#fce7b2]'
+              : isProposal
               ? 'border border-[#f5c56b]/32 bg-[#071026]/55 text-[#fffaf0] hover:bg-[#102046]/75 focus-visible:ring-[#ffd98e]'
               : 'border border-white/15 bg-black/25 text-white/85 hover:bg-white/15 hover:text-white focus-visible:ring-rose-soft'
           }`}
         >
           {musicPlaying ? (
             <Volume2
-              className={`h-4 w-4 ${isProposal ? 'text-[#ffd98e]' : 'text-[#ff9eb8]'}`}
+              className={`h-4 w-4 ${
+                isNewYear
+                  ? 'text-[#fce7b2]'
+                  : isProposal
+                  ? 'text-[#ffd98e]'
+                  : 'text-[#ff9eb8]'
+              }`}
               aria-hidden="true"
             />
           ) : (
@@ -229,19 +288,42 @@ export default function App() {
           )}
         </button>
 
-        {!isProposal && (
+        {(activeTemplate === 'birthday' || activeTemplate === 'newyear') && (
           <button
             type="button"
-            onClick={() => setDrawerOpen(true)}
-            aria-label="Personalize surprise"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/25 text-white/75 backdrop-blur-md transition-colors hover:bg-white/15 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-soft"
+            onClick={() =>
+              activeTemplate === 'newyear'
+                ? setNyDrawerOpen(true)
+                : setDrawerOpen(true)
+            }
+            aria-label={
+              activeTemplate === 'newyear'
+                ? 'Edit New Year template'
+                : 'Personalize surprise'
+            }
+            className={`flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
+              isNewYear
+                ? 'border border-[#f2ce7e]/35 bg-[#0d0a07]/65 text-[#fff8e8] hover:bg-[#1a140d] focus-visible:ring-[#fce7b2]'
+                : 'border border-white/15 bg-black/25 text-white/75 hover:bg-white/15 hover:text-white focus-visible:ring-rose-soft'
+            }`}
           >
             <Pencil className="h-4 w-4" aria-hidden="true" />
           </button>
         )}
       </div>
 
-      {activeTemplate === 'proposal' ? (
+      {isNewYear ? (
+        <NewYearApp
+          config={nyConfig}
+          drawerOpen={nyDrawerOpen}
+          onChangeConfig={setNyConfig}
+          onCloseDrawer={() => setNyDrawerOpen(false)}
+          onResetConfig={handleResetNewYear}
+          onCelebrate={celebrate}
+          onStartMusic={ensureMusicPlaying}
+          onFinaleChange={setNewYearFinale}
+        />
+      ) : isProposal ? (
         <ProposalApp
           onCelebrate={celebrate}
           onStartMusic={ensureMusicPlaying}
