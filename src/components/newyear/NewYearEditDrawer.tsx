@@ -14,6 +14,7 @@ interface NewYearEditDrawerProps {
   onChange: (next: NewYearConfig) => void;
   onClose: () => void;
   onReset: () => void;
+  onPreviewUnlock?: () => void;
 }
 
 type DrawerTab = 'details' | 'highlights' | 'tags' | 'letter' | 'share';
@@ -51,6 +52,7 @@ export function NewYearEditDrawer({
   onChange,
   onClose,
   onReset,
+  onPreviewUnlock,
 }: NewYearEditDrawerProps) {
   const [tab, setTab] = useState<DrawerTab>('details');
   const [copied, setCopied] = useState(false);
@@ -539,22 +541,34 @@ export function NewYearEditDrawer({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-white/10 px-5 py-3.5">
+        <div className="flex items-center justify-between gap-2 border-t border-white/10 px-5 py-3.5">
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex min-h-[38px] items-center gap-1.5 text-xs text-white/60 hover:text-white cursor-pointer"
+            className="inline-flex min-h-[38px] items-center gap-1.5 text-xs text-white/60 hover:text-white cursor-pointer whitespace-nowrap"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Reset Auto ({autoPair.year})</span>
           </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-[38px] rounded-full border border-[#f2ce7e]/40 px-5 text-xs font-medium text-[#fce7b2] hover:bg-[#f2ce7e]/10 cursor-pointer"
-          >
-            Done
-          </button>
+
+          <div className="flex items-center gap-2">
+            {onPreviewUnlock && (
+              <button
+                type="button"
+                onClick={onPreviewUnlock}
+                className="min-h-[38px] rounded-full border border-white/15 bg-white/5 px-3.5 text-xs font-medium text-[#e8decb] hover:border-[#f2ce7e]/45 hover:text-[#fce7b2] cursor-pointer whitespace-nowrap"
+              >
+                Preview
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-[38px] rounded-full border border-[#f2ce7e]/40 px-4 text-xs font-medium text-[#fce7b2] hover:bg-[#f2ce7e]/10 cursor-pointer whitespace-nowrap"
+            >
+              Done
+            </button>
+          </div>
         </div>
       </aside>
     </div>
