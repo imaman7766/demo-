@@ -97,7 +97,7 @@ export function createNewYearDefault(
     eyebrow: `From ${defaultSender} · Tap sky for fireworks`,
     heroSubtitle:
       'Before the clock strikes twelve, take a quiet breath and step into your brightest year yet.',
-    rangInLine: `Happy ${year}! Wishing you peace, big laughs, good health, and everything you have been hoping for.`,
+    rangInLine: `Happy New Year ${year}! Wishing you peace, big laughs, good health, and everything you have been hoping for.`,
     letGoTags: [
       'Overthinking',
       'Burnout',

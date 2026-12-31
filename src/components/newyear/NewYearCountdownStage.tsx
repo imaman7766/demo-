@@ -80,7 +80,7 @@ function RollingYear({ fromYear, toYear, progress, isFinalSnap }: RollingYearPro
 
   return (
     <h1
-      aria-label={progress >= 1 ? `Happy ${toYear}` : `${fromYear} transitioning into ${toYear}`}
+      aria-label={progress >= 1 ? `Happy New Year ${toYear}` : `${fromYear} transitioning into ${toYear}`}
       className="font-gala mt-2 inline-flex items-center justify-center text-[clamp(4.1rem,15.5vw,8.4rem)] font-semibold leading-none tracking-[0.06em] tabular-nums select-none"
     >
       {fromDigits.map((oldChar, i) => {
@@ -316,8 +316,14 @@ export function NewYearCountdownStage({
             </div>
 
             <p className="text-xs sm:text-sm tracking-[0.26em] text-[#f2ce7e]/90">
-              {rangIn ? `Happy New Year · ${config.eyebrow}` : config.eyebrow}
+              {config.eyebrow}
             </p>
+
+            {rangIn && (
+              <p className="animate-stage-in font-gala gold-foil-text mt-3 text-[clamp(1.35rem,3.6vw,2.2rem)] font-medium tracking-[0.22em] uppercase">
+                Happy New Year
+              </p>
+            )}
 
             {/* Real-time clock drum: 6 slides down & 7 descends in as time passes, snapping to 2027 at 12:00 AM */}
             <RollingYear

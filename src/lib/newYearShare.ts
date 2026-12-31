@@ -51,7 +51,10 @@ function mergeNewYearConfig(partial: Partial<NewYearConfig>): NewYearConfig {
       legacyGenericSender && (!partial.cardFooter || partial.cardFooter === 'Wishing you the brightest year ahead')
         ? fallback.cardFooter
         : (partial.cardFooter ?? fallback.cardFooter),
-    rangInLine: sanitizeYearTypos(partial.rangInLine, fallback.rangInLine),
+    rangInLine: sanitizeYearTypos(partial.rangInLine, fallback.rangInLine).replace(
+      /^Happy (20\d{2})!/i,
+      'Happy New Year $1!'
+    ),
     momentsHeading: sanitizeYearTypos(partial.momentsHeading, fallback.momentsHeading),
     toastCta: sanitizeYearTypos(partial.toastCta, fallback.toastCta),
     letterBody: sanitizeYearTypos(partial.letterBody, fallback.letterBody),
