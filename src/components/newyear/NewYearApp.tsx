@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createNewYearDefault } from '../../data/defaultNewYear';
 import { NewYearConfig, NewYearPov } from '../../types/newyear';
 import { NewYearCountdownStage } from './NewYearCountdownStage';
@@ -48,6 +48,12 @@ export function NewYearApp({
     onFinaleChange?.(false);
     setStep(0);
   };
+
+  useEffect(() => {
+    onFinaleChange?.(false);
+    // Reset finale only when entering the New Year experience fresh
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="theme-newyear relative z-10 h-full w-full text-[#f8f2e4]">
@@ -111,7 +117,7 @@ export function NewYearApp({
               key={i}
               type="button"
               onClick={() => {
-                onFinaleChange?.(i === 4);
+                if (i > 0) onFinaleChange?.(true);
                 setStep(i);
               }}
               aria-label={`Go to step ${i + 1}`}

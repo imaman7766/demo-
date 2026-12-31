@@ -112,11 +112,7 @@ export function NewYearBackdrop({ finale = false }: NewYearBackdropProps) {
       });
     };
 
-    // Launch a welcoming pair right away
-    if (!prefersReduced) {
-      burstAt(width * 0.24, height * 0.28, '#fce7b2', 0);
-      burstAt(width * 0.76, height * 0.22, '#ffad82', 0);
-    }
+    let wasFinale = finaleRef.current;
 
     const handlePointerDown = (e: PointerEvent) => {
       if (prefersReduced) return;
@@ -149,11 +145,21 @@ export function NewYearBackdrop({ finale = false }: NewYearBackdropProps) {
         ctx.fill();
       }
 
-      if (!prefersReduced) {
-        const launchRate = finaleRef.current ? 32 : 88;
+      if (!prefersReduced && finaleRef.current) {
+        if (!wasFinale) {
+          wasFinale = true;
+          burstAt(width * 0.5, height * 0.26, '#fce7b2', 0);
+          burstAt(width * 0.24, height * 0.3, '#ffad82', isMusicPlaying() ? 0.36 : 0);
+          burstAt(width * 0.76, height * 0.24, '#f2b855', 0);
+          launchRocket(width * 0.36, height * 0.22);
+          launchRocket(width * 0.64, height * 0.26);
+        }
+        const launchRate = 34;
         if (tick % launchRate === 0) {
           launchRocket();
         }
+      } else if (!finaleRef.current) {
+        wasFinale = false;
       }
 
       // Rockets rising
@@ -166,9 +172,10 @@ export function NewYearBackdrop({ finale = false }: NewYearBackdropProps) {
         ctx.fill();
 
         if (r.y <= r.targetY) {
-          const ambientVol = isMusicPlaying()
-            ? (finaleRef.current ? 0.34 : 0.26) + Math.random() * 0.16
-            : 0;
+          const ambientVol =
+            finaleRef.current && isMusicPlaying()
+              ? 0.3 + Math.random() * 0.18
+              : 0;
           burstAt(r.x, r.y, r.color, ambientVol);
           rockets.splice(i, 1);
         }
