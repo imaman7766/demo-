@@ -75,7 +75,7 @@ export function NewYearMemoriesStage({
           onClick={advance}
           className="mt-7 inline-flex min-h-[52px] items-center gap-2.5 rounded-full bg-gradient-to-r from-[#fce7b2] via-[#e5a948] to-[#c9882b] px-8 py-3 text-sm sm:text-base font-semibold text-[#161108] shadow-[0_14px_42px_rgba(229,169,72,0.4)] transition-all hover:scale-[1.03] active:scale-[0.98] whitespace-nowrap cursor-pointer"
         >
-          <span>{isLast ? 'Make a Toast to 2027' : 'Next Highlight'}</span>
+          <span>{isLast ? `Make a Toast to ${config.year}` : 'Next Highlight'}</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>

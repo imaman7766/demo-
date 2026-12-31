@@ -1,4 +1,4 @@
-import { ChangeEvent, useState } from 'react';
+import { ChangeEvent, useEffect, useState } from 'react';
 import { Check, Copy, ImagePlus, RotateCcw, Sparkles, X } from 'lucide-react';
 import {
   createNewYearDefault,
@@ -55,6 +55,11 @@ export function NewYearEditDrawer({
   const [tab, setTab] = useState<DrawerTab>('details');
   const [copied, setCopied] = useState(false);
   const [shareNote, setShareNote] = useState('');
+  const [yearDraft, setYearDraft] = useState(config.year);
+
+  useEffect(() => {
+    setYearDraft(config.year);
+  }, [config.year]);
 
   if (!open) return null;
 
@@ -65,7 +70,12 @@ export function NewYearEditDrawer({
   };
 
   const handleYearChange = (val: string) => {
-    onChange(syncYearStrings(config, val));
+    const digits = val.replace(/\D/g, '').slice(0, 4);
+    setYearDraft(digits);
+    const num = Number(digits);
+    if (digits.length === 4 && num >= 2000 && num <= 2100) {
+      onChange(syncYearStrings(config, digits));
+    }
   };
 
   const handleUploadMomentPhoto = async (
@@ -213,8 +223,9 @@ export function NewYearEditDrawer({
                   type="text"
                   inputMode="numeric"
                   maxLength={4}
-                  value={config.year}
-                  onChange={(e) => handleYearChange(e.target.value.replace(/\D/g, ''))}
+                  value={yearDraft}
+                  onChange={(e) => handleYearChange(e.target.value)}
+                  onBlur={() => setYearDraft(config.year)}
                   className="w-full min-h-[42px] rounded-xl border border-white/15 bg-white/5 px-3.5 text-sm text-white tabular-nums focus:border-[#fce7b2] focus:outline-none"
                 />
                 <p className="mt-1 text-[11px] text-white/45">
@@ -225,7 +236,7 @@ export function NewYearEditDrawer({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="ny-to" className="block text-xs font-medium text-[#c7b9a1] mb-1.5">
-                    Recipient Name
+                    {config.pov === 'everyone' ? 'Recipient (Optional)' : 'Partner Name'}
                   </label>
                   <input
                     id="ny-to"
@@ -233,10 +244,27 @@ export function NewYearEditDrawer({
                     value={config.recipientName}
                     onChange={(e) => {
                       const recipientName = e.target.value;
+                      const toClean = recipientName.trim();
+                      const fromClean = config.senderName.trim();
                       onChange({
                         ...config,
                         recipientName,
-                        envelopeLabel: recipientName.trim() ? `For ${recipientName.trim()}` : 'For You',
+                        eyebrow:
+                          config.pov === 'partner' && toClean
+                            ? `For ${toClean} · Tap sky for fireworks`
+                            : config.eyebrow,
+                        envelopeLabel:
+                          config.pov === 'partner'
+                            ? toClean
+                              ? `To ${toClean}`
+                              : 'For You'
+                            : fromClean
+                            ? `From ${fromClean}`
+                            : 'For You',
+                        cardFooter:
+                          config.pov === 'partner' && toClean && fromClean
+                            ? `For ${toClean} · With love, ${fromClean}`
+                            : config.cardFooter,
                       });
                     }}
                     className="w-full min-h-[42px] rounded-xl border border-white/15 bg-white/5 px-3 text-sm text-white focus:border-[#fce7b2] focus:outline-none"
@@ -244,17 +272,50 @@ export function NewYearEditDrawer({
                 </div>
                 <div>
                   <label htmlFor="ny-from" className="block text-xs font-medium text-[#c7b9a1] mb-1.5">
-                    Your Name
+                    Your Name (Sender)
                   </label>
                   <input
                     id="ny-from"
                     type="text"
                     value={config.senderName}
-                    onChange={(e) => onChange({ ...config, senderName: e.target.value })}
+                    onChange={(e) => {
+                      const senderName = e.target.value;
+                      const fromClean = senderName.trim();
+                      const toClean = config.recipientName.trim();
+                      onChange({
+                        ...config,
+                        senderName,
+                        eyebrow:
+                          config.pov === 'everyone'
+                            ? fromClean
+                              ? `From ${fromClean} · Tap sky for fireworks`
+                              : 'A Fresh Start · Tap sky for fireworks'
+                            : config.eyebrow,
+                        envelopeLabel:
+                          config.pov === 'everyone'
+                            ? fromClean
+                              ? `From ${fromClean}`
+                              : 'For You'
+                            : config.envelopeLabel,
+                        cardFooter:
+                          config.pov === 'everyone'
+                            ? fromClean
+                              ? `Warm wishes from ${fromClean}`
+                              : 'Wishing you the brightest year ahead'
+                            : toClean && fromClean
+                            ? `For ${toClean} · With love, ${fromClean}`
+                            : config.cardFooter,
+                      });
+                    }}
                     className="w-full min-h-[42px] rounded-xl border border-white/15 bg-white/5 px-3 text-sm text-white focus:border-[#fce7b2] focus:outline-none"
                   />
                 </div>
               </div>
+              {config.pov === 'everyone' && (
+                <p className="-mt-3 text-[11px] text-[#fce7b2]/75">
+                  Your name appears on the opening screen, envelope seal, letter signature, and PNG card so every link feels personally from you.
+                </p>
+              )}
 
               <div>
                 <label htmlFor="ny-subtitle" className="block text-xs font-medium text-[#c7b9a1] mb-1.5">

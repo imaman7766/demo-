@@ -86,13 +86,15 @@ export function createNewYearDefault(
     };
   }
 
+  const defaultSender = 'Aarav';
+
   return {
     pov: 'everyone',
     recipientName: 'You',
-    senderName: 'Me',
+    senderName: defaultSender,
     year,
     previousYear,
-    eyebrow: 'A Fresh Start · Tap sky for fireworks',
+    eyebrow: `From ${defaultSender} · Tap sky for fireworks`,
     heroSubtitle:
       'Before the clock strikes twelve, take a quiet breath and step into your brightest year yet.',
     rangInLine: `Happy ${year}! Wishing you peace, big laughs, good health, and everything you have been hoping for.`,
@@ -130,12 +132,12 @@ export function createNewYearDefault(
     toastImage: NEWYEAR_SKYLINE_IMAGE,
     toastCta: `Cheers to ${year}`,
     wordOptions: ['Peace', 'Health', 'Growth', 'Joy', 'Courage', 'Luck'],
-    envelopeLabel: 'For You',
+    envelopeLabel: `From ${defaultSender}`,
     letterSalutation: 'Hey you,',
     letterBody: `As ${previousYear} comes to a close, I just wanted to send you something warm before the rush begins.\n\nThank you for being a part of this year — for the conversations, the smiles, the support, and simply being yourself. Not every day was easy, and that makes everything you made it through worth celebrating.\n\nHere is to ${year} bringing you calm mornings, proud milestones, genuine friendships, good health, and moments that remind you how lucky life can be. May this new year be extraordinarily kind to you.`,
-    letterSignOff: 'Wishing you the very best,',
+    letterSignOff: 'Warmest wishes,',
     letterDateLabel: `January 1, ${year}`,
-    cardFooter: 'Wishing you the brightest year ahead',
+    cardFooter: `Warm wishes from ${defaultSender}`,
   };
 }
 
@@ -145,21 +147,34 @@ export function syncYearStrings(
   config: NewYearConfig,
   nextYearRaw: string
 ): NewYearConfig {
-  const numeric = Number(nextYearRaw);
-  const year = nextYearRaw.trim() || getAutoNewYearPair().year;
-  const previousYear =
-    Number.isFinite(numeric) && numeric >= 2000 && numeric <= 2100
-      ? String(Math.round(numeric) - 1)
-      : config.previousYear;
+  const cleaned = nextYearRaw.replace(/\D/g, '').slice(0, 4);
+  const numeric = Number(cleaned);
+  if (
+    cleaned.length !== 4 ||
+    !Number.isFinite(numeric) ||
+    numeric < 2000 ||
+    numeric > 2100
+  ) {
+    return config;
+  }
 
+  const year = String(Math.round(numeric));
+  const previousYear = String(Math.round(numeric) - 1);
   const oldY = config.year;
   const oldPrev = config.previousYear;
-  const swap = (text: string) =>
-    text
-      .split(oldY)
-      .join(year)
-      .split(oldPrev)
-      .join(previousYear);
+
+  if (oldY === year && oldPrev === previousYear) {
+    return config;
+  }
+
+  const validOld = [oldY, oldPrev].filter((y) => /^\d{4}$/.test(y));
+  const swap = (text: string) => {
+    if (validOld.length === 0) return text;
+    const pattern = new RegExp(`\\b(${validOld.join('|')})\\b`, 'g');
+    return text.replace(pattern, (match) =>
+      match === oldY ? year : previousYear
+    );
+  };
 
   return {
     ...config,

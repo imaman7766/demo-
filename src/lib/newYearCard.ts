@@ -106,7 +106,7 @@ export function downloadNewYearCardPng({
   ctx.fillText('Cheers to brighter days ahead', width / 2, 1170);
 
   const link = document.createElement('a');
-  const safeWord = (wordOfYear || '2027').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const safeWord = (wordOfYear || year).toLowerCase().replace(/[^a-z0-9]+/g, '-');
   link.download = `happy-new-year-${year}-${safeWord}.png`;
   link.href = canvas.toDataURL('image/png');
   document.body.appendChild(link);

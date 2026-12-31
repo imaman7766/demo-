@@ -187,7 +187,7 @@ export function NewYearLetterStage({
             >
               <p className="text-sm text-[#c7b9a1]">{config.letterSignOff}</p>
               <p className="font-gala mt-1 text-2xl gold-foil-text font-semibold">
-                {config.pov === 'everyone' ? `Happy ${config.year}` : config.senderName}
+                {config.senderName.trim() || `Happy ${config.year}`}
               </p>
             </div>
           </article>

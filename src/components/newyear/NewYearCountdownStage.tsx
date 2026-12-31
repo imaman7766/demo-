@@ -51,16 +51,16 @@ export function NewYearCountdownStage({
   const startCountdown = () => {
     onStartMusic();
     setCounting(3);
-    playCountdownTick(false);
+    playCountdownTick(false, 3);
 
     window.setTimeout(() => {
       setCounting(2);
-      playCountdownTick(false);
+      playCountdownTick(false, 2);
     }, 950);
 
     window.setTimeout(() => {
       setCounting(1);
-      playCountdownTick(false);
+      playCountdownTick(false, 1);
     }, 1900);
 
     window.setTimeout(() => {

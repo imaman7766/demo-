@@ -20,20 +20,52 @@ function fromBase64Url(input: string): string {
   return new TextDecoder().decode(bytes);
 }
 
+function sanitizeYearTypos(text: string | undefined, fallbackText: string): string {
+  if (typeof text !== 'string') return fallbackText;
+  return text.replace(/\b(20\d{2})\d+\b/g, '$1');
+}
+
 function mergeNewYearConfig(partial: Partial<NewYearConfig>): NewYearConfig {
   const pov = partial.pov === 'partner' ? 'partner' : 'everyone';
   const fallback = createNewYearDefault(pov, partial.year);
+  const rawYear = typeof partial.year === 'string' && /^\d{4}$/.test(partial.year)
+    ? partial.year
+    : fallback.year;
+  const rawPrev = String(Number(rawYear) - 1);
+  const legacyGenericSender =
+    pov === 'everyone' && (!partial.senderName || partial.senderName === 'Me');
+
   return {
     ...fallback,
     ...partial,
     pov,
+    year: rawYear,
+    previousYear: rawPrev,
+    senderName: legacyGenericSender ? fallback.senderName : partial.senderName!,
+    eyebrow: legacyGenericSender ? fallback.eyebrow : (partial.eyebrow ?? fallback.eyebrow),
+    envelopeLabel:
+      legacyGenericSender && (!partial.envelopeLabel || partial.envelopeLabel === 'For You')
+        ? fallback.envelopeLabel
+        : (partial.envelopeLabel ?? fallback.envelopeLabel),
+    cardFooter:
+      legacyGenericSender && (!partial.cardFooter || partial.cardFooter === 'Wishing you the brightest year ahead')
+        ? fallback.cardFooter
+        : (partial.cardFooter ?? fallback.cardFooter),
+    rangInLine: sanitizeYearTypos(partial.rangInLine, fallback.rangInLine),
+    momentsHeading: sanitizeYearTypos(partial.momentsHeading, fallback.momentsHeading),
+    toastCta: sanitizeYearTypos(partial.toastCta, fallback.toastCta),
+    letterBody: sanitizeYearTypos(partial.letterBody, fallback.letterBody),
+    letterDateLabel: sanitizeYearTypos(partial.letterDateLabel, fallback.letterDateLabel),
     letGoTags:
       Array.isArray(partial.letGoTags) && partial.letGoTags.length > 0
         ? partial.letGoTags
         : fallback.letGoTags,
     moments:
       Array.isArray(partial.moments) && partial.moments.length > 0
-        ? partial.moments
+        ? partial.moments.map((m, idx) => ({
+            ...m,
+            note: sanitizeYearTypos(m.note, fallback.moments[idx]?.note ?? ''),
+          }))
         : fallback.moments,
     wordOptions:
       Array.isArray(partial.wordOptions) && partial.wordOptions.length > 0

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { playFireworkPop } from '../../lib/audio';
+import { isMusicPlaying, playFireworkPop } from '../../lib/audio';
 
 interface NewYearBackdropProps {
   finale?: boolean;
@@ -74,7 +74,12 @@ export function NewYearBackdrop({ finale = false }: NewYearBackdropProps) {
       alpha: 0.18 + Math.random() * 0.42,
     }));
 
-    const burstAt = (x: number, y: number, color?: string, sound = false) => {
+    const burstAt = (
+      x: number,
+      y: number,
+      color?: string,
+      soundVolume = 0
+    ) => {
       const chosen =
         color || FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)];
       const count = finaleRef.current ? 56 : 38;
@@ -92,8 +97,8 @@ export function NewYearBackdrop({ finale = false }: NewYearBackdropProps) {
           decay: 0.011 + Math.random() * 0.012,
         });
       }
-      if (sound) {
-        playFireworkPop();
+      if (soundVolume > 0) {
+        playFireworkPop(soundVolume);
       }
     };
 
@@ -109,15 +114,15 @@ export function NewYearBackdrop({ finale = false }: NewYearBackdropProps) {
 
     // Launch a welcoming pair right away
     if (!prefersReduced) {
-      burstAt(width * 0.24, height * 0.28, '#fce7b2', false);
-      burstAt(width * 0.76, height * 0.22, '#ffad82', false);
+      burstAt(width * 0.24, height * 0.28, '#fce7b2', 0);
+      burstAt(width * 0.76, height * 0.22, '#ffad82', 0);
     }
 
     const handlePointerDown = (e: PointerEvent) => {
       if (prefersReduced) return;
       const target = e.target as HTMLElement | null;
       if (target && target.closest('button, input, textarea, a, nav')) return;
-      burstAt(e.clientX, e.clientY, undefined, true);
+      burstAt(e.clientX, e.clientY, undefined, 1);
     };
     window.addEventListener('pointerdown', handlePointerDown);
 
@@ -161,7 +166,10 @@ export function NewYearBackdrop({ finale = false }: NewYearBackdropProps) {
         ctx.fill();
 
         if (r.y <= r.targetY) {
-          burstAt(r.x, r.y, r.color, false);
+          const ambientVol = isMusicPlaying()
+            ? (finaleRef.current ? 0.34 : 0.26) + Math.random() * 0.16
+            : 0;
+          burstAt(r.x, r.y, r.color, ambientVol);
           rockets.splice(i, 1);
         }
       }
